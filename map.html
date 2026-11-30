@@ -31,7 +31,7 @@ summary{cursor:pointer;font-weight:600;font-size:13px}
 li{margin:3px 0;font-size:13px}a{color:var(--riv)}
 </style><style>.sn{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;background:#1f3a4d;font:14px system-ui,sans-serif}.sn a{color:#fff;text-decoration:none}.sn a:hover{text-decoration:underline}</style></head><body><nav class="sn"><a href="index.html">Home</a><a href="map.html">Map</a><a href="data.html">Data</a><a href="connecticut_river_peoples.xlsx">Download spreadsheet</a></nav><main>
 <h1>Native peoples of the Connecticut River, c. 1600–1635</h1>
-<p>Tap a dot or a name for details. Dashed rings mean partial or speculative placement.</p>
+<p>Tap a dot, a red diamond or a name for details. Dashed rings mean partial or speculative placement.</p>
 <div class="row" id="sec"></div>
 <div id="mw"><svg id="m" viewBox="0 0 330 590" role="img" aria-label="Map of the Connecticut River valley with Native peoples"><defs id="df"></defs><g id="tl" pointer-events="none"></g><g id="sch" pointer-events="none"></g><g id="ov"></g></svg><div id="card"></div></div>
 <div class="row" id="zm"><label><input type="checkbox" id="lt" checked>Rivers</label><label><input type="checkbox" id="lc" checked>Sites</label><label><input type="checkbox" id="lm" checked>Towns</label></div>
@@ -63,7 +63,7 @@ let vb=[0,DY,W0,Hd],dw=0,sel=-1,sec="A";const sv=document.getElementById("m"),$=
 const AR=()=>sv.clientWidth/sv.clientHeight||.56;
 const DW=()=>{const a=AR();return a>=W0/Hd?Hd*a:W0};
 const dv=()=>{const a=AR(),w=DW(),h=w/a;return a>=W0/Hd?[-(w-W0)*.7,DY,w,h]:[0,DY+(Hd-h)/2,w,h]};
-function draw(){
+function draw(){const hc=[];
  const k=vb[2]/W0,h=[],hs=[];
  hs.push(`<rect x="${vb[0]-2000}" y="${vb[1]-2000}" width="${vb[2]+4000}" height="${vb[3]+4000}" fill="var(--sea)"/><polygon points="${pts(LAND)}" fill="var(--land)"/><polygon points="${pts(LI)}" fill="var(--land)"/>${IS.map(s=>{const p=P(s[0],s[1]);return`<ellipse cx="${p[0]}" cy="${p[1]}" rx="${s[2]*100}" ry="${s[3]*132}" fill="var(--land)"/>`}).join("")}`);
  BR.forEach(b=>h.push(`<polyline points="${pts(b)}" fill="none" stroke="var(--bd)" stroke-width="${.8*k}" stroke-dasharray="${3*k} ${2*k}"/>`));
@@ -72,17 +72,28 @@ function draw(){
  ST.forEach(s=>{const p=P(s[1],s[2]);h.push(`<text class="st" x="${p[0]}" y="${p[1]}" font-size="${9*k}" text-anchor="middle">${s[0]}</text>`)});
  if($("lt").checked)TR.forEach(t=>{const p=P(t[2],t[1]);h.push(`<circle class="tl" cx="${p[0]}" cy="${p[1]}" r="${1.7*k}"/><text class="tl" x="${p[0]+3*k}" y="${p[1]+2*k}" font-size="${5.2*k}">${t[0]} R.</text>`)});
  if($("lm").checked)CI.forEach(c=>{const p=P(c[2],c[1]);h.push(`<rect class="ct" x="${p[0]-1.3*k}" y="${p[1]-1.3*k}" width="${2.6*k}" height="${2.6*k}"/><text class="ct" x="${p[0]+3.5*k}" y="${p[1]+2*k}" font-size="${6*k}">${c[0]}</text>`)});
- if($("lc").checked)CT.forEach(c=>{const p=P(c[2],c[1]),d=3.4*k;h.push(`<path d="M${p[0]} ${p[1]-d}L${p[0]+d} ${p[1]}L${p[0]} ${p[1]+d}L${p[0]-d} ${p[1]}Z" fill="#c0392b"/><text class="ct" x="${p[0]+5*k}" y="${p[1]+2*k}" font-size="${5.2*k}">${c[0]}</text>`)});
+ if($("lc").checked)CT.forEach((c,ci)=>{const p=P(c[2],c[1]),d=3.4*k;hc.push(`<circle class="mk" data-c="${ci}" cx="${p[0]}" cy="${p[1]}" r="${4.5*k}" fill="transparent"/><path class="mk" data-c="${ci}" d="M${p[0]} ${p[1]-d}L${p[0]+d} ${p[1]}L${p[0]} ${p[1]+d}L${p[0]-d} ${p[1]}Z" fill="#c0392b"/><text class="ct" x="${p[0]+5*k}" y="${p[1]+2*k}" font-size="${5.2*k}">${c[0]}</text>`)});
  S.forEach((s,i)=>{const g=G[s[0]];if(sec!="A"&&g[1]!=sec)return;const p=P(s[3],s[2]),on=sel==s[0],dim=sel>=0&&!on;
   h.push(`<circle class="mk" data-g="${s[0]}" cx="${p[0]}" cy="${p[1]}" r="${(on?7:5.2)*k}" fill="${col(g[2])}" fill-opacity="${dim?.3:.9}" stroke="${on?"var(--fg)":"#fff"}" stroke-width="${(on?2:1.2)*k}"${g[3]!="S"?` stroke-dasharray="${2*k} ${1.4*k}"`:""}/>`);
   if(on)h.push(`<text x="${p[0]+9*k}" y="${p[1]+2*k}" font-size="${7*k}" font-weight="600" fill="var(--fg)">${s[1]}</text>`)});
- $("sch").innerHTML=hs.join("");$("ov").innerHTML=h.join("");sv.setAttribute("viewBox",vb.map(v=>+v.toFixed(1)).join(" "));tiles();fade();
+ h.push(...hc);$("sch").innerHTML=hs.join("");$("ov").innerHTML=h.join("");sv.setAttribute("viewBox",vb.map(v=>+v.toFixed(1)).join(" "));tiles();fade();
 }
 function card(i){
  const g=G[i],ss=S.filter(s=>s[0]==i),mp=[...g[7]].map(f=>MD[f]).join("; ")||"none of the checked maps";
  $("card").innerHTML=`<button id="x" onclick="pick(-1)" aria-label="Close">×</button><h2>${g[0]}</h2><span style="color:var(--mu);font-size:13px">${SN[g[1]]}</span><p style="color:var(--fg)">${g[6]}</p><dl><dt>Relationship</dt><dd>${dec(g[2])}</dd><dt>Confidence</dt><dd>${CD[g[3]]}${g[3]!="S"?" (location speculative or partial)":""}</dd><dt>Language</dt><dd>${g[4]}</dd><dt>Also spelled</dt><dd>${g[5]}</dd><dt>Sites</dt><dd>${ss.length?ss.map(s=>s[1]+" ("+BD[s[4]].toLowerCase()+")").join("; "):"none mapped"}</dd><dt>Named on</dt><dd>${mp}</dd></dl>`;
  const s0=ss[0];let pos="b";if(s0&&(P(s0[3],s0[2])[1]-vb[1])/vb[3]>.5)pos="t";$("card").className=pos;$("card").style.display="block";
 }
+const CX={
+"House of Hope, 1633":["8 Jun 1633","The Dutch West India Company bought land at Hartford and built the House of Hope, a small trading post. A catalog entry for the deed names the seller as Tattoepan, sachem of the Suckiog (Sicaog) Indians; the deed text itself has not been read.","29, 31, 155"],
+"Plymouth trading house, 1633":["Fall 1633","William Holmes of Plymouth built a trading house at Windsor, buying land with the Wangunk sachem Attanwanott present. Dutch and English were competing for the river beaver trade, about 10,000 pelts a year from the valley in 1614-1624.","29, 30"],
+"Pynchon deed, 1636":["15 Jul 1636","Agawam leaders signed the deed selling land at Springfield to William Pynchon, Henry Smith and Jehu Burr. Pynchon later took deeds from the Nonotuck (1653) and Norwottuck (1658).","67, 82, 105"],
+"Champlain on Lake Champlain, 1609":["1609","Champlain was told the east shore of Lake Champlain was deserted because the Abenaki had withdrawn during war, and he wrote that the Champlain and Richelieu corridor was uninhabited because of wars. Location is approximate.","127, 154"],
+"Block's village at 41 deg 48', 1614":["1614","Adriaen Block went up the river to the Enfield falls area and found Sequins on both banks and a fortified-looking village at 41 deg 48 minutes. De Laet names the village Nawaas, with a sagamore called Morahieck. Block's own journal does not survive; the account comes through De Laet. Position approximate.","140, 150"],
+"Mohawk attack on Sokoki fort, 1663":["Dec 1663","Mohawk attacked the Sokoki fort at Hinsdale and killed about 40 people. Position approximate.","138"],
+"Cowass left after Lyman attack, 1704":["c. 1704","The Cowasuck, roughly 300 people by one count, left the upper river around 1704 for the St. Francis area in Canada. Position approximate; see the Cowasuck entry for sources.",""]};
+function pickC(i){const c=CT[i],x=CX[c[0]]||[ "","",""];sel=-1;
+ $("card").innerHTML=`<button id="x" onclick="pick(-1)" aria-label="Close">\u00d7</button><h2>${c[0]}</h2><span style="color:var(--mu);font-size:13px">Contact event, ${x[0]}</span><p style="color:var(--fg)">${x[1]}</p>${x[2]?`<p style="color:var(--mu)">Sources: [${x[2]}]. See the Source Index in the spreadsheet.</p>`:""}`;
+ $("card").className=(P(c[2],c[1])[1]-vb[1])/vb[3]>.5?"t":"b";$("card").style.display="block";draw()}
 function pick(i){sel=i;if(i<0)$("card").style.display="none";else card(i);draw()}
 function view(c,lat,wd){const w=wd*100,h=w/AR(),p=P(c,lat);vb=cl([p[0]-w/2,p[1]-h/2,w,h]);draw()}
 const cl=v=>{const a=AR(),w=Math.min(DW(),Math.max(40,v[2])),h=w/a;return[Math.min(Math.max(v[0],-150),Math.max(-150,390-w)),Math.min(Math.max(v[1],Math.min(0,H0-h)),Math.max(0,H0-h)),w,h]};
@@ -96,7 +107,7 @@ $("gl").onclick=e=>{const i=e.target.dataset.p;if(i!=null){const s=S.find(x=>x[0
 const pt=new Map();let st=null;const snap=()=>{st={v:vb.slice(),p:[...pt.values()].map(q=>({x:q.x,y:q.y})),m:st?st.m:false,t:st?st.t:null}};
 sv.addEventListener("pointerdown",e=>{try{sv.setPointerCapture(e.pointerId)}catch(x){}pt.set(e.pointerId,{x:e.clientX,y:e.clientY});const t=pt.size==1?e.target:st&&st.t;st=null;snap();st.t=t;if(pt.size>1)st.m=true});
 sv.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId)||!st)return;pt.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=sv.getBoundingClientRect(),a=[...pt.values()];if(a.length==1){const dx=a[0].x-st.p[0].x,dy=a[0].y-st.p[0].y;if(Math.abs(dx)+Math.abs(dy)>5)st.m=true;if(st.m){const f=st.v[2]/r.width;vb=cl([st.v[0]-dx*f,st.v[1]-dy*f,st.v[2],st.v[3]]);sv.setAttribute("viewBox",vb.map(v=>+v.toFixed(1)).join(" "))}}else if(a.length>1&&st.p.length>1){const d0=Math.hypot(st.p[0].x-st.p[1].x,st.p[0].y-st.p[1].y),d1=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(!d0||!d1)return;const w=Math.min(DW(),Math.max(40,st.v[2]*d0/d1)),h=w/AR(),m0={x:(st.p[0].x+st.p[1].x)/2,y:(st.p[0].y+st.p[1].y)/2},m1={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2},px=st.v[0]+(m0.x-r.left)/r.width*st.v[2],py=st.v[1]+(m0.y-r.top)/r.height*st.v[3];vb=cl([px-(m1.x-r.left)/r.width*w,py-(m1.y-r.top)/r.height*h,w,h]);draw()}});
-const up=e=>{if(!pt.has(e.pointerId))return;const g=st&&st.t&&st.t.dataset&&st.t.dataset.g,n=pt.size;pt.delete(e.pointerId);if(n==1&&st&&!st.m&&g!=null&&e.type=="pointerup")pick(+g);if(pt.size){const t=st.t;st=null;snap();st.t=t;st.m=true}else st=null};
+const up=e=>{if(!pt.has(e.pointerId))return;const g=st&&st.t&&st.t.dataset&&st.t.dataset.g,cc=st&&st.t&&st.t.dataset&&st.t.dataset.c,n=pt.size;pt.delete(e.pointerId);if(n==1&&st&&!st.m&&g!=null&&e.type=="pointerup")pick(+g);if(n==1&&st&&!st.m&&cc!=null&&e.type=="pointerup")pickC(+cc);if(pt.size){const t=st.t;st=null;snap();st.t=t;st.m=true}else st=null};
 sv.addEventListener("pointerup",up);sv.addEventListener("pointercancel",up);
 function fit(){const c=[vb[0]+vb[2]/2,vb[1]+vb[3]/2],z=vb[2]/(dw||vb[2]);dw=DW();const w=z*dw,h=w/AR();vb=cl([c[0]-w/2,c[1]-h/2,w,h]);draw()}
 
