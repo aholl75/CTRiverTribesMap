@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Data: Native peoples of the Connecticut River</title><style>:root{--bg:#f7f5ef;--fg:#1f2428;--mu:#5d646b;--card:#fff;--ln:#d9d5c8;--ac:#2f6f9f}
+@media(prefers-color-scheme:dark){:root{--bg:#15181b;--fg:#e8e6e0;--mu:#a3a9af;--card:#1e2226;--ln:#3a3f44;--ac:#6ab0e0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:980px;margin:0 auto;padding:10px 14px 40px}a{color:var(--ac)}h1{font-size:22px;margin:.6em 0 .2em}h2{font-size:17px}p,li{color:var(--fg)}.mu{color:var(--mu);font-size:13px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:10px 14px;margin:10px 0}
+.sn{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;background:#1f3a4d;font:14px system-ui,sans-serif}.sn a{color:#fff;text-decoration:none}.sn a:hover{text-decoration:underline}
+button,select,input[type=search]{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--ln);border-radius:14px;background:var(--card);color:var(--fg)}button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:8px}table{border-collapse:collapse;font-size:13px;min-width:100%}th,td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{background:var(--card);position:sticky;top:0}td{max-width:420px}
+details.g{background:var(--card);border:1px solid var(--ln);border-radius:8px;margin:6px 0;padding:6px 12px}details.g summary{cursor:pointer;font-weight:600}details.g dl{margin:6px 0 2px}details.g dt{color:var(--mu);font-size:12px;margin-top:6px}details.g dd{margin:0}
+</style></head><body><nav class="sn"><a href="index.html">Home</a><a href="map.html">Map</a><a href="data.html">Data</a><a href="connecticut_river_peoples.xlsx">Download spreadsheet</a></nav><main><h1>Data</h1><p class="mu">Search and browse the workbook. [n] links jump to the source list.</p>
+<div class="bar" id="tabs"></div><div class="bar"><input type="search" id="q" placeholder="Search this sheet" size="30"><select id="sec" style="display:none"></select><span class="mu" id="cnt"></span></div>
+<div id="v"></div></main>
+<script>
+const ORDER=["Groups","Spelling Variants","Primary Records","Contact Timeline","Verification Log","Source Index","Map Sites","Map Sources","Summary","Legend & Scope"];
+let D,cur="Groups";const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function fmt(s,sheet){let t=esc(s);t=t.replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+ t=t.replace(/\[(\d+(?:,\s*\d+)*)\]/g,(m,g)=>"["+g.split(",").map(n=>`<a href="#" data-src="${n.trim()}">${n.trim()}</a>`).join(", ")+"]");return t}
+function tabs(){$("tabs").innerHTML="";ORDER.filter(n=>D[n]).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.className=n==cur?"on":"";b.onclick=()=>{cur=n;$("q").value="";go()};$("tabs").appendChild(b)})}
+function go(hl){tabs();const rows=D[cur],h=rows[0],q=$("q").value.toLowerCase(),sel=$("sec");let body=rows.slice(1);
+ const si=h.indexOf("Section");
+ if(si>=0&&["Groups","Spelling Variants"].includes(cur)){const vs=[...new Set(body.map(r=>r[si]))];if(sel.dataset.sheet!=cur){sel.innerHTML='<option value="">All sections</option>'+vs.map(v=>`<option>${esc(v)}</option>`).join("");sel.dataset.sheet=cur}sel.style.display=""}else{sel.style.display="none";sel.dataset.sheet=""}
+ if(sel.style.display==""&&sel.value)body=body.filter(r=>r[si]==sel.value);
+ if(q)body=body.filter(r=>r.join(" ").toLowerCase().includes(q));
+ $("cnt").textContent=body.length+" rows";
+ if(cur=="Groups"){const gi=h.indexOf("Group");$("v").innerHTML=body.map(r=>`<details class="g"><summary>${esc(r[gi])} <span class="mu">${esc(r[h.indexOf("Section")])} · ${esc(r[h.indexOf("Relationship")])} · ${esc(r[h.indexOf("Confidence")])}</span></summary><dl>${h.map((k,i)=>k=="Group"||k=="ID"||r[i]===""?"":`<dt>${esc(k)}</dt><dd>${fmt(r[i])}</dd>`).join("")}</dl></details>`).join("");return}
+ $("v").innerHTML=`<div class="tw"><table><thead><tr>${h.map(x=>"<th>"+esc(x)+"</th>").join("")}</tr></thead><tbody>${body.map(r=>`<tr${hl&&String(r[0])==hl?' id="hit" style="background:rgba(106,176,224,.25)"':""}>${r.map(c=>"<td>"+fmt(c)+"</td>").join("")}</tr>`).join("")}</tbody></table></div>`;
+ const e=$("hit");if(e)e.scrollIntoView({block:"center"})}
+$("q").oninput=()=>go();$("sec").onchange=()=>go();
+document.addEventListener("click",e=>{const n=e.target.dataset&&e.target.dataset.src;if(n){e.preventDefault();cur="Source Index";$("q").value="";go(n)}});
+fetch("data.json").then(r=>r.json()).then(j=>{D=j;go()}).catch(()=>{$("v").textContent="Could not load data.json. If you opened this file directly from disk, run a local server or use GitHub Pages."});
+</script></body></html>
