@@ -84,13 +84,13 @@ function card(i){
  const s0=ss[0];let pos="b";if(s0&&(P(s0[3],s0[2])[1]-vb[1])/vb[3]>.5)pos="t";$("card").className=pos;$("card").style.display="block";
 }
 const CX={
-"House of Hope, 1633":["8 Jun 1633","The Dutch West India Company bought land at Hartford and built the House of Hope, a small trading post. A catalog entry for the deed names the seller as Tattoepan, sachem of the Suckiog (Sicaog) Indians; the deed text itself has not been read.","29, 31, 155"],
+"House of Hope, 1633":["8 Jun 1633","The Dutch West India Company bought land at Hartford and built the House of Hope, a small trading post. A catalog entry for the deed names the seller as Tattoepan, sachem of the Suckiog (Sicaog) Indians; O'Callaghan prints the deed: the seller is 'Wapyquart or Tattoepan, chief of Sickenames River', and the Pequot are not named as sellers.","29, 31, 155, 156"],
 "Plymouth trading house, 1633":["Fall 1633","William Holmes of Plymouth built a trading house at Windsor, buying land with the Wangunk sachem Attanwanott present. Dutch and English were competing for the river beaver trade, about 10,000 pelts a year from the valley in 1614-1624.","29, 30"],
 "Pynchon deed, 1636":["15 Jul 1636","Agawam leaders signed the deed selling land at Springfield to William Pynchon, Henry Smith and Jehu Burr. Pynchon later took deeds from the Nonotuck (1653) and Norwottuck (1658).","67, 82, 105"],
 "Champlain on Lake Champlain, 1609":["1609","Champlain was told the east shore of Lake Champlain was deserted because the Abenaki had withdrawn during war, and he wrote that the Champlain and Richelieu corridor was uninhabited because of wars. Location is approximate.","127, 154"],
 "Block's village at 41 deg 48', 1614":["1614","Adriaen Block went up the river to the Enfield falls area and found Sequins on both banks and a fortified-looking village at 41 deg 48 minutes. De Laet names the village Nawaas, with a sagamore called Morahieck. Block's own journal does not survive; the account comes through De Laet. Position approximate.","140, 150"],
 "Mohawk attack on Sokoki fort, 1663":["Dec 1663","Mohawk attacked the Sokoki fort at Hinsdale and killed about 40 people. Position approximate.","138"],
-"Cowass left after Lyman attack, 1704":["c. 1704","The Cowasuck, roughly 300 people by one count, left the upper river around 1704 for the St. Francis area in Canada. Position approximate; see the Cowasuck entry for sources.",""]};
+"Cowass left after Lyman attack, 1704":["c. 1704","The Cowasuck, roughly 300 people by one count, left the upper river around 1704 for the St. Francis area in Canada. On 13 Jun 1704 Cowasuck delegates declined Vaudreuil's offer of French land, saying they could strike the English best from Cowasuck; the claim that Lyman led an expedition that month is unsourced on the Cowasuck Band site. Position approximate.","209"]};
 function pickC(i){const c=CT[i],x=CX[c[0]]||[ "","",""];sel=-1;
  $("card").innerHTML=`<button id="x" onclick="pick(-1)" aria-label="Close">\u00d7</button><h2>${c[0]}</h2><span style="color:var(--mu);font-size:13px">Contact event, ${x[0]}</span><p style="color:var(--fg)">${x[1]}</p>${x[2]?`<p style="color:var(--mu)">Sources: [${x[2]}]. See the Source Index in the spreadsheet.</p>`:""}`;
  $("card").className=(P(c[2],c[1])[1]-vb[1])/vb[3]>.5?"t":"b";$("card").style.display="block";draw()}
@@ -131,7 +131,7 @@ function tiles(){
    im.addEventListener("load",()=>{tok++;st2()});im.addEventListener("error",()=>{terr++;st2()});tc.set(key,im);g.appendChild(im)}}
  for(const[k,im]of tc)if(!need.has(k)){im.remove();tc.delete(k)}
  st2(z)}
-let zz=0;function st2(z){if(z)zz=z;$("bs").textContent=TS[$("bm").value]?TS[$("bm").value][0]+" tiles, zoom "+zz+". "+(terr&&!tok?"No tiles have loaded. If you are viewing this inside claude.ai, the hosted page blocks map tiles by design: download the file and open it from your own computer or website. Otherwise you may be offline, or this server refused the request, so try another basemap.":terr?"Some tiles failed to load.":""):""}
+let zz=0;function st2(z){if(z)zz=z;$("bs").textContent=TS[$("bm").value]?TS[$("bm").value][0]+" tiles, zoom "+zz+". "+(terr&&!tok?"No tiles have loaded (offline, blocked, or the server refused the request). Try another basemap.":terr?"Some tiles failed to load.":""):""}
 function fade(){
  const b=$("bm").value,v=($("fv").value)/100,p=$("fp").value/100,m=$("fm").value,s=$("sch"),df=$("df");
  if(!b){s.removeAttribute("mask");s.setAttribute("opacity",1);df.innerHTML="";return}
