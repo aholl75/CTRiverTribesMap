@@ -12,7 +12,7 @@ details.g{background:var(--card);border:1px solid var(--ln);border-radius:8px;ma
 <div class="bar" id="tabs"></div><div class="bar"><input type="search" id="q" placeholder="Search this sheet" size="30"><select id="sec" style="display:none"></select><span class="mu" id="cnt"></span></div>
 <div id="v"></div></main>
 <script>
-const ORDER=["Groups","Spelling Variants","Primary Records","Contact Timeline","Verification Log","Source Index","Map Sites","Map Sources","Summary","Legend & Scope"];
+const ORDER=["Groups","Spelling Variants","Primary Records","Contact Timeline","Verification Log","Source Index","Map Sites","Reservations","Map Sources","Summary","Legend & Scope"];
 let D,cur="Groups";const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function fmt(s,sheet){let t=esc(s);t=t.replace(/(https?:\/\/[^\s<)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
