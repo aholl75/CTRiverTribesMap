@@ -8,7 +8,7 @@ button,select,input[type=search]{font:inherit;font-size:13px;padding:5px 10px;bo
 .bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center}
 .tw{overflow-x:auto;border:1px solid var(--ln);border-radius:8px}table{border-collapse:collapse;font-size:13px;min-width:100%}th,td{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{background:var(--card);position:sticky;top:0}td{max-width:420px}
 details.g{background:var(--card);border:1px solid var(--ln);border-radius:8px;margin:6px 0;padding:6px 12px}details.g summary{cursor:pointer;font-weight:600}details.g dl{margin:6px 0 2px}details.g dt{color:var(--mu);font-size:12px;margin-top:6px}details.g dd{margin:0}
-</style></head><body><nav class="sn"><a href="index.html">Home</a><a href="map.html">Map</a><a href="data.html">Data</a><a href="connecticut_river_peoples.xlsx">Download spreadsheet</a></nav><main><h1>Data</h1><p class="mu">Search and browse the workbook. [n] links jump to the source list.</p>
+</style></head><body><nav class="sn"><a href="index.html">Home</a><a href="narrative.html">Narrative</a><a href="groups.html">Peoples</a><a href="map.html">Map</a><a href="data.html">Data</a><a href="connecticut_river_peoples.xlsx">Download spreadsheet</a></nav><main><h1>Data</h1><p class="mu">Search and browse the workbook. [n] links jump to the source list.</p>
 <div class="bar" id="tabs"></div><div class="bar"><input type="search" id="q" placeholder="Search this sheet" size="30"><select id="sec" style="display:none"></select><span class="mu" id="cnt"></span></div>
 <div id="v"></div></main>
 <script>
@@ -24,7 +24,7 @@ function go(hl){tabs();const rows=D[cur],h=rows[0],q=$("q").value.toLowerCase(),
  if(sel.style.display==""&&sel.value)body=body.filter(r=>r[si]==sel.value);
  if(q)body=body.filter(r=>r.join(" ").toLowerCase().includes(q));
  $("cnt").textContent=body.length+" rows";
- if(cur=="Groups"){const gi=h.indexOf("Group");$("v").innerHTML=body.map(r=>`<details class="g"><summary>${esc(r[gi])} <span class="mu">${esc(r[h.indexOf("Section")])} · ${esc(r[h.indexOf("Relationship")])} · ${esc(r[h.indexOf("Confidence")])}</span></summary><dl>${h.map((k,i)=>k=="Group"||k=="ID"||r[i]===""?"":`<dt>${esc(k)}</dt><dd>${fmt(r[i])}</dd>`).join("")}</dl></details>`).join("");return}
+ if(cur=="Groups"){const gi=h.indexOf("Group");$("v").innerHTML="<p class=\"mu\">Each people has its own page. Open one for full notes, records and citations.</p><ul>"+body.map(r=>`<li><a href="group-${esc(String(r[gi]).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}.html">${esc(r[gi])}</a> <span class="mu">${esc(r[h.indexOf("Section")])} · ${esc(r[h.indexOf("Relationship")])} · ${esc(r[h.indexOf("Confidence")])}</span></li>`).join("")+"</ul>";return}
  $("v").innerHTML=`<div class="tw"><table><thead><tr>${h.map(x=>"<th>"+esc(x)+"</th>").join("")}</tr></thead><tbody>${body.map(r=>`<tr${hl&&String(r[0])==hl?' id="hit" style="background:rgba(106,176,224,.25)"':""}>${r.map(c=>"<td>"+fmt(c)+"</td>").join("")}</tr>`).join("")}</tbody></table></div>`;
  const e=$("hit");if(e)e.scrollIntoView({block:"center"})}
 $("q").oninput=()=>go();$("sec").onchange=()=>go();
